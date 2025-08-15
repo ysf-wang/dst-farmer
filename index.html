@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>饥荒联机版种田模拟器</title>
+    <link rel="icon" href="dst_images/dst_header.jpg" type="image/jpeg">
+    
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        
+        /* 像素化图片风格 */
+        .pixelated {
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+            filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.2));
+        }
+        
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        
+        /* 背景动画 */
+        .animated-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* 玻璃态效果 */
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* 霓虹效果 */
+        .neon-text {
+            text-shadow: 0 0 10px rgba(102, 126, 234, 0.8),
+                         0 0 20px rgba(102, 126, 234, 0.6),
+                         0 0 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* 卡片悬浮效果 */
+        .hover-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* 营养值条动画 */
+        .nutrient-bar {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* 季节标签 */
+        .season-tag {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .season-tag::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        /* 粒子背景 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 20s 1 linear;
+        }
+        
+        @keyframes float {
+            from {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            to {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 切换动画 */
+        .fade-enter-active, .fade-leave-active {
+            transition: opacity 0.5s ease;
+        }
+        
+        .fade-enter-from, .fade-leave-to {
+            opacity: 0;
+        }
+        
+        .slide-enter-active, .slide-leave-active {
+            transition: all 0.3s ease;
+        }
+        
+        .slide-enter-from {
+            transform: translateX(-20px);
+            opacity: 0;
+        }
+        
+        .slide-leave-to {
+            transform: translateX(20px);
+            opacity: 0;
+        }
+        
+        /* 3D卡片效果 */
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.3s;
+        }
+        
+        .card-3d:hover {
+            transform: rotateY(5deg) rotateX(-5deg);
+        }
+        
+        /* 脉冲动画 */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        /* 暗色主题样式 */
+        body.dark {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        
+        body.dark .glass {
+            background: rgba(30, 30, 30, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        body.dark .glass-dark {
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        /* 暗色主题下的文字颜色 */
+        body.dark h1, body.dark h2, body.dark h3, body.dark h4 {
+            color: #e0e0e0;
+        }
+        
+        body.dark p, body.dark span, body.dark div {
+            color: #b0b0b0;
+        }
+        
+        body.dark .text-gray-600 {
+            color: #9ca3af !important;
+        }
+        
+        body.dark .text-gray-700 {
+            color: #d1d5db !important;
+        }
+        
+        body.dark .text-gray-800 {
+            color: #e5e7eb !important;
+        }
+        
+        body.dark .text-gray-500 {
+            color: #9ca3af !important;
+        }
+        
+        /* 暗色主题下的背景 */
+        body.dark .bg-white {
+            background-color: #2d2d2d !important;
+        }
+        
+        body.dark .bg-gray-100 {
+            background-color: #3d3d3d !important;
+        }
+        
+        body.dark .bg-gray-200 {
+            background-color: #4d4d4d !important;
+        }
+        
+        body.dark .bg-gray-50 {
+            background-color: #2a2a2a !important;
+        }
+        
+        /* 暗色主题下的边框 */
+        body.dark .border-gray-200 {
+            border-color: #4d4d4d !important;
+        }
+        
+        body.dark .border-gray-300 {
+            border-color: #5d5d5d !important;
+        }
+        
+        /* 暗色主题下的输入框 */
+        body.dark input[type="text"] {
+            background-color: #2d2d2d;
+            color: #e0e0e0;
+            border-color: #4d4d4d;
+        }
+        
+        body.dark input[type="text"]:focus {
+            border-color: #667eea;
+            background-color: #3d3d3d;
+        }
+        
+        body.dark input[type="text"]::placeholder {
+            color: #6d6d6d;
+        }
+        
+        /* 暗色主题下的按钮 */
+        body.dark button:not(.bg-gradient-to-r):not(.bg-purple-500):not(.bg-blue-500):not(.bg-green-500):not(.bg-red-500):not(.bg-yellow-500) {
+            color: #e0e0e0;
+        }
+        
+        /* 暗色主题下的卡片悬浮效果 */
+        body.dark .hover-card:not(.bg-gradient-to-r) {
+            background-color: #2d2d2d;
+            border-color: #4d4d4d;
+        }
+        
+        body.dark .hover-card:hover {
+            background-color: #3d3d3d;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* 暗色主题下的季节标签 */
+        body.dark .season-tag:not(.bg-gradient-to-r) {
+            background-color: #3d3d3d;
+            color: #b0b0b0;
+        }
+        
+        /* 暗色主题下的营养值标签保持原色 */
+        body.dark .bg-green-100 {
+            background-color: rgba(34, 197, 94, 0.2) !important;
+        }
+        
+        body.dark .bg-red-100 {
+            background-color: rgba(239, 68, 68, 0.2) !important;
+        }
+        
+        body.dark .bg-yellow-100 {
+            background-color: rgba(250, 204, 21, 0.2) !important;
+        }
+        
+        /* 暗色主题下的表格头部 */
+        body.dark .sticky.top-0 {
+            background: rgba(30, 30, 30, 0.98) !important;
+        }
+        
+        /* 暗色主题下的弹窗背景 */
+        body.dark .bg-black.bg-opacity-50 {
+            background-color: rgba(0, 0, 0, 0.7) !important;
+        }
+        
+        /* 暗色主题下保持渐变色按钮的颜色 */
+        body.dark .bg-gradient-to-r {
+            /* 渐变按钮保持原色 */
+        }
+        
+        /* 暗色主题过渡动画 */
+        body, .glass, .glass-dark, h1, h2, h3, h4, p, span, div, input, button {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+        
+        /* 暗色主题下的霓虹效果增强 */
+        body.dark .neon-text {
+            text-shadow: 0 0 15px rgba(102, 126, 234, 1),
+                         0 0 30px rgba(102, 126, 234, 0.8),
+                         0 0 45px rgba(102, 126, 234, 0.6);
+        }
+        
+        /* 暗色主题下的粒子效果 */
+        body.dark .particle {
+            background: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+        }
+        
+        /* ============ 云彩和流星效果 ============ */
+        
+        /* 云彩样式 */
+        .cloud {
+            position: fixed;
+            left: -300px; /* 明确的初始位置，确保从屏幕外开始 */
+            background: #ffffff;
+            border-radius: 50px;
+            opacity: 0; /* 初始透明，由动画控制 */
+            pointer-events: none;
+            animation: float-cloud linear 1;
+            z-index: 2;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.1);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+        
+        /* 云彩形状变化 */
+        .cloud:before, .cloud:after {
+            content: '';
+            position: absolute;
+            background: #ffffff;
+            border-radius: 50px;
+        }
+        
+        /* 云彩类型1：经典云朵 */
+        .cloud-type1.cloud-small {
+            width: 80px;
+            height: 40px;
+        }
+        .cloud-type1.cloud-small:before {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 12px;
+        }
+        .cloud-type1.cloud-small:after {
+            width: 30px;
+            height: 30px;
+            top: -12px;
+            right: 10px;
+        }
+        
+        .cloud-type1.cloud-medium {
+            width: 130px;
+            height: 50px;
+        }
+        .cloud-type1.cloud-medium:before {
+            width: 75px;
+            height: 75px;
+            top: -38px;
+            left: 18px;
+        }
+        .cloud-type1.cloud-medium:after {
+            width: 45px;
+            height: 45px;
+            top: -18px;
+            right: 15px;
+        }
+        
+        .cloud-type1.cloud-large {
+            width: 180px;
+            height: 65px;
+        }
+        .cloud-type1.cloud-large:before {
+            width: 100px;
+            height: 100px;
+            top: -50px;
+            left: 25px;
+        }
+        .cloud-type1.cloud-large:after {
+            width: 55px;
+            height: 55px;
+            top: -25px;
+            right: 20px;
+        }
+        
+        /* 云彩类型2：扁平云朵 */
+        .cloud-type2.cloud-small {
+            width: 100px;
+            height: 32px;
+        }
+        .cloud-type2.cloud-small:before {
+            width: 38px;
+            height: 38px;
+            top: -18px;
+            left: 6px;
+        }
+        .cloud-type2.cloud-small:after {
+            width: 42px;
+            height: 42px;
+            top: -22px;
+            right: 12px;
+        }
+        
+        .cloud-type2.cloud-medium {
+            width: 155px;
+            height: 45px;
+        }
+        .cloud-type2.cloud-medium:before {
+            width: 58px;
+            height: 58px;
+            top: -28px;
+            left: 10px;
+        }
+        .cloud-type2.cloud-medium:after {
+            width: 62px;
+            height: 62px;
+            top: -32px;
+            right: 18px;
+        }
+        
+        /* 云彩类型3：蓬松云朵 */
+        .cloud-type3.cloud-small {
+            width: 65px;
+            height: 45px;
+        }
+        .cloud-type3.cloud-small:before {
+            width: 45px;
+            height: 45px;
+            top: -22px;
+            left: 10px;
+        }
+        .cloud-type3.cloud-small:after {
+            width: 38px;
+            height: 38px;
+            top: -15px;
+            right: 6px;
+        }
+        
+        .cloud-type3.cloud-medium {
+            width: 115px;
+            height: 58px;
+        }
+        .cloud-type3.cloud-medium:before {
+            width: 70px;
+            height: 70px;
+            top: -35px;
+            left: 15px;
+        }
+        .cloud-type3.cloud-medium:after {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            right: 10px;
+        }
+        
+        /* 云彩类型4：不规则云朵 */
+        .cloud-type4.cloud-small {
+            width: 90px;
+            height: 36px;
+            border-radius: 38px 62px 50px 45px;
+        }
+        .cloud-type4.cloud-small:before {
+            width: 48px;
+            height: 48px;
+            top: -24px;
+            left: 15px;
+            border-radius: 60% 40% 50% 70%;
+        }
+        .cloud-type4.cloud-small:after {
+            width: 36px;
+            height: 36px;
+            top: -10px;
+            right: 8px;
+            border-radius: 40% 60% 30% 80%;
+        }
+        
+        .cloud-type4.cloud-medium {
+            width: 140px;
+            height: 48px;
+            border-radius: 50px 75px 62px 58px;
+        }
+        .cloud-type4.cloud-medium:before {
+            width: 72px;
+            height: 72px;
+            top: -36px;
+            left: 22px;
+            border-radius: 70% 30% 60% 50%;
+        }
+        .cloud-type4.cloud-medium:after {
+            width: 52px;
+            height: 52px;
+            top: -22px;
+            right: 15px;
+            border-radius: 50% 70% 40% 60%;
+        }
+        
+        /* 云彩飘动动画 */
+        @keyframes float-cloud {
+            0% {
+                transform: translateX(0px);
+                opacity: 0;
+            }
+            15% {
+                transform: translateX(calc(0.15 * (100vw + 600px)));
+                opacity: 0;
+            }
+            20% {
+                transform: translateX(calc(0.20 * (100vw + 600px)));
+                opacity: 0.8;
+            }
+            80% {
+                transform: translateX(calc(0.80 * (100vw + 600px)));
+                opacity: 0.8;
+            }
+            85% {
+                transform: translateX(calc(0.85 * (100vw + 600px)));
+                opacity: 0;
+            }
+            100% {
+                transform: translateX(calc(100vw + 600px));
+                opacity: 0;
+            }
+        }
+        
+        /* 流星样式 */
+        .meteor {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 1), 0 0 24px rgba(135, 206, 250, 0.8);
+            z-index: 3;
+        }
+        
+        /* 流星拖尾 */
+        .meteor:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 120px;
+            background: linear-gradient(0deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.9) 20%, rgba(135, 206, 250, 0.7) 60%, rgba(255, 255, 255, 0) 100%);
+            transform-origin: bottom;
+            transform: rotate(var(--tail-angle, 0deg));
+            border-radius: 50px;
+        }
+        
+        /* 不同大小的流星 */
+        .meteor-small {
+            width: 3px;
+            height: 3px;
+        }
+        .meteor-small:before {
+            width: 2px;
+            height: 80px;
+        }
+        
+        .meteor-large {
+            width: 5px;
+            height: 5px;
+            box-shadow: 0 0 16px rgba(255, 255, 255, 1), 0 0 32px rgba(135, 206, 250, 0.8);
+        }
+        .meteor-large:before {
+            width: 4px;
+            height: 150px;
+        }
+        
+
+        
+        /* 从左上角下落的流星 */
+        .meteor-from-left {
+            animation: meteor-fall-left linear 1;
+        }
+        
+        /* 从右上角下落的流星 */
+        .meteor-from-right {
+            animation: meteor-fall-right linear 1;
+        }
+        
+
+        
+
+        
+        /* 动画：向左下方向下落 */
+        @keyframes meteor-fall-left {
+            from {
+                transform: translateY(-100px) translateX(var(--start-x, 80vw));
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            to {
+                transform: translateY(120vh) translateX(var(--end-x, 20vw));
+                opacity: 0;
+            }
+        }
+        
+        /* 动画：向右下方向下落 */
+        @keyframes meteor-fall-right {
+            from {
+                transform: translateY(-100px) translateX(var(--start-x, 20vw));
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            to {
+                transform: translateY(120vh) translateX(var(--end-x, 80vw));
+                opacity: 0;
+            }
+        }
+        
+
+        
+        /* 暗色主题隐藏云彩，显示流星 */
+        body.dark .cloud {
+            display: none !important;
+        }
+        
+        /* 亮色主题隐藏流星，显示云彩 */
+        body:not(.dark) .meteor {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="animated-bg min-h-screen">
+    <!-- 粒子背景 -->
+    <div class="particles" id="particles"></div>
+    
+    <div id="app" class="relative z-10" style="z-index: 100;">
+        <!-- 顶部导航 -->
+        <nav class="glass-dark sticky top-0 z-50 px-4 py-4">
+            <div class="max-w-full mx-auto flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <img src="dst_images/dst_header.jpg" 
+                         alt="Don't Starve Together" 
+                         class="h-12 rounded-lg animate__animated animate__bounceIn shadow-lg"
+                         style="width: auto; max-width: 200px;">
+                    <h1 class="text-2xl font-bold text-white neon-text">
+                        {{ t.title }}
+                    </h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button @click="toggleLang" class="text-white hover:text-purple-300 transition flex items-center gap-1" :title="t.nav.toggleLang">
+                        <i class="fas fa-globe text-lg"></i>
+                        <span class="text-lg font-bold">{{ currentLang === 'zh' ? '中' : 'EN' }}</span>
+                    </button>
+                    <button @click="toggleTheme" class="text-white hover:text-purple-300 transition" :title="t.nav.toggleTheme">
+                        <i :class="['fas text-xl transition-transform duration-300', isDarkMode ? 'fa-sun text-yellow-300' : 'fa-moon']" 
+                           :style="isDarkMode ? 'transform: rotate(180deg)' : ''"></i>
+                    </button>
+                    <button @click="showInfo = true" class="text-white hover:text-purple-300 transition" :title="t.nav.about">
+                        <i class="fas fa-info-circle text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- 主容器 -->
+        <div class="container mx-auto px-4 py-4 2xl:max-w-[1600px]">
+            <!-- 模式选择 -->
+            <div class="glass rounded-2xl p-5 mb-4 animate__animated animate__fadeInDown">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-gamepad mr-2 text-purple-600"></i>
+                    {{ t.mode.title }}
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button 
+                        @click="currentMode = 'smart'" 
+                        :class="['hover-card card-3d rounded-xl p-5 transition-all duration-300', 
+                                currentMode === 'smart' ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white pulse-animation' : 'bg-gray-100']">
+                        <div class="flex items-center justify-center mb-3">
+                            <i class="fas fa-robot text-4xl"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">{{ t.mode.smart.title }}</h3>
+                        <p class="text-sm opacity-80">{{ t.mode.smart.desc }}</p>
+                    </button>
+                    
+                    <button 
+                        @click="currentMode = 'custom'" 
+                        :class="['hover-card card-3d rounded-xl p-5 transition-all duration-300', 
+                                currentMode === 'custom' ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white pulse-animation' : 'bg-gray-100']">
+                        <div class="flex items-center justify-center mb-3">
+                            <i class="fas fa-tools text-4xl"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">{{ t.mode.custom.title }}</h3>
+                        <p class="text-sm opacity-80">{{ t.mode.custom.desc }}</p>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 季节选择 -->
+            <div class="glass rounded-2xl p-5 mb-4 animate__animated animate__fadeInUp">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-calendar-alt mr-2 text-purple-600"></i>
+                    {{ t.season.title }}
+                </h2>
+                <div class="flex flex-wrap gap-3">
+                    <button 
+                        v-for="season in seasons" 
+                        :key="season.id"
+                        @click="currentSeason = season.id"
+                        :class="['season-tag px-6 py-3 rounded-full font-medium transition-all duration-300 hover-card',
+                                currentSeason === season.id ? season.activeClass : 'bg-gray-100 text-gray-700']">
+                        <span class="mr-2">{{ season.icon }}</span>
+                        {{ t.season[season.id] }}
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 智能模式 -->
+            <transition name="fade">
+                <div v-if="currentMode === 'smart'" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    <!-- 左侧：作物选择 -->
+                    <div class="glass rounded-2xl p-5 animate__animated animate__fadeInLeft">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xl font-bold flex items-center">
+                                <i class="fas fa-seedling mr-2 text-green-600"></i>
+                                {{ t.smart.cropSelection }}
+                            </h2>
+                            <div class="flex gap-2">
+                                <button @click="viewMode = 'card'" 
+                                        :class="['p-2 rounded transition-all',
+                                                viewMode === 'card' ? 'bg-purple-500 text-white' : 'bg-gray-200 text-gray-600']"
+                                        title="卡片视图">
+                                    <i class="fas fa-th-large"></i>
+                                </button>
+                                <button @click="viewMode = 'table'" 
+                                        :class="['p-2 rounded transition-all',
+                                                viewMode === 'table' ? 'bg-purple-500 text-white' : 'bg-gray-200 text-gray-600']"
+                                        title="表格视图">
+                                    <i class="fas fa-table"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 搜索框 -->
+                        <div class="relative mb-4">
+                            <input 
+                                v-model="searchQuery"
+                                type="text" 
+                                :placeholder="t.smart.searchPlaceholder"
+                                class="w-full px-4 py-2 pl-10 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                        
+                        <!-- 卡片视图 -->
+                        <div v-if="viewMode === 'card'" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[590px] overflow-y-auto pr-2">
+                            <transition-group name="slide">
+                                <div 
+                                    v-for="crop in filteredCrops" 
+                                    :key="crop.id"
+                                    @click="selectTargetCrop(crop)"
+                                    :class="['hover-card cursor-pointer rounded-xl p-3 text-center transition-all duration-300',
+                                            targetCrop?.id === crop.id ? 'bg-gradient-to-r from-green-400 to-blue-500 text-white animate__animated animate__pulse' : 'bg-white border border-gray-200']">
+                                    <img v-if="crop.icon" :src="crop.icon" :alt="getCropDisplayName(crop)" class="w-11 h-11 mx-auto mb-1.5 pixelated">
+                                    <div v-else class="text-3xl mb-1.5">{{ crop.emoji }}</div>
+                                    <div class="font-medium text-sm">{{ getCropDisplayName(crop) }}</div>
+                                    <!-- 季节图标 -->
+                                    <div class="flex justify-center gap-0.5 my-1">
+                                        <span v-if="crop.seasons.spring" :title="t.season.spring" class="text-[11px]">🌸</span>
+                                        <span v-if="crop.seasons.summer" :title="t.season.summer" class="text-[11px]">☀️</span>
+                                        <span v-if="crop.seasons.autumn" :title="t.season.autumn" class="text-[11px]">🍂</span>
+                                        <span v-if="crop.seasons.winter" :title="t.season.winter" class="text-[11px]">❄️</span>
+                                    </div>
+                                    <div class="flex justify-center gap-0.5 mt-1">
+                                        <span v-if="crop.nutrients.growth !== 0" 
+                                              :class="['text-[11px] px-1.5 py-0.5 rounded-full',
+                                                      crop.nutrients.growth > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700']">
+                                            {{ currentLang === 'zh' ? t.nutrient.growthShort : t.nutrient.growthLetter }}{{ crop.nutrients.growth > 0 ? '+' : ''}}{{ crop.nutrients.growth }}
+                                        </span>
+                                        <span v-if="crop.nutrients.compost !== 0"
+                                              :class="['text-[11px] px-1.5 py-0.5 rounded-full',
+                                                      crop.nutrients.compost > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700']">
+                                            {{ currentLang === 'zh' ? t.nutrient.compostShort : t.nutrient.compostLetter }}{{ crop.nutrients.compost > 0 ? '+' : ''}}{{ crop.nutrients.compost }}
+                                        </span>
+                                        <span v-if="crop.nutrients.manure !== 0"
+                                              :class="['text-[11px] px-1.5 py-0.5 rounded-full',
+                                                      crop.nutrients.manure > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700']">
+                                            {{ currentLang === 'zh' ? t.nutrient.manureShort : t.nutrient.manureLetter }}{{ crop.nutrients.manure > 0 ? '+' : ''}}{{ crop.nutrients.manure }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </transition-group>
+                        </div>
+                        
+                        <!-- 表格视图 -->
+                        <div v-else class="space-y-2 max-h-[600px] overflow-y-auto overflow-x-hidden pr-1">
+                            <!-- 表格头部 -->
+                            <div class="grid grid-cols-12 gap-2 px-3 py-2 text-sm font-semibold text-gray-600 sticky top-0 bg-white/95 backdrop-blur-sm z-10 border-b-2 border-gray-200">
+                                <div class="col-span-3">{{ t.table.crop }}</div>
+                                <div class="col-span-2">{{ t.table.substitute }}</div>
+                                <div class="col-span-2 text-center">{{ t.table.growth }}</div>
+                                <div class="col-span-2 text-center">{{ t.table.compost }}</div>
+                                <div class="col-span-2 text-center">{{ t.table.manure }}</div>
+                                <div class="col-span-1 text-center">{{ t.table.season }}</div>
+                            </div>
+                            
+                            <!-- 表格行 -->
+                            <div v-for="crop in filteredCrops" :key="crop.id"
+                                 @click="selectTargetCrop(crop)"
+                                 :class="['grid grid-cols-12 gap-2 px-3 py-2 rounded-lg cursor-pointer transition-all duration-300 group mx-1',
+                                         targetCrop?.id === crop.id ? 
+                                         'bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50' : 
+                                         'bg-white hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 hover:shadow-md border border-gray-200 hover:border-blue-300']"
+                                 :style="targetCrop?.id === crop.id ? 'box-shadow: 0 0 0 2px rgba(147, 51, 234, 0.3), 0 10px 15px -3px rgba(0, 0, 0, 0.1)' : ''">
+                                
+                                <!-- 作物信息 -->
+                                <div class="col-span-3 flex items-center gap-2">
+                                    <div class="relative">
+                                        <div :class="['rounded-md p-1.5 transition-all duration-300',
+                                                     targetCrop?.id === crop.id ? 'bg-gradient-to-br from-purple-200 to-pink-200' : 'bg-gray-100 group-hover:bg-gradient-to-br group-hover:from-blue-100 group-hover:to-purple-100']">
+                                            <img v-if="crop.icon" :src="crop.icon" :alt="crop.name" 
+                                                 :class="['pixelated transition-transform duration-300',
+                                                         targetCrop?.id === crop.id ? 'w-8 h-8' : 'w-7 h-7 group-hover:scale-110']">
+                                            <span v-else :class="['block transition-all duration-300',
+                                                                 targetCrop?.id === crop.id ? 'text-2xl' : 'text-xl']">{{ crop.emoji }}</span>
+                                        </div>
+                                        <!-- 选中标记 -->
+                                        <div v-if="targetCrop?.id === crop.id" 
+                                             class="absolute -top-0.5 -right-0.5 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full p-0.5 animate__animated animate__bounceIn shadow-md">
+                                            <svg class="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div :class="['font-medium text-sm transition-all duration-300',
+                                                     targetCrop?.id === crop.id ? 'text-purple-700 font-bold' : 'text-gray-800 group-hover:text-blue-700']">
+                                            {{ crop.name }}
+                                        </div>
+                                        <div v-if="targetCrop?.id === crop.id" class="text-xs text-purple-500 animate__animated animate__fadeIn">
+                                            {{ t.smart.selected }}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 平替作物 -->
+                                <div class="col-span-2 flex items-center">
+                                    <div class="text-xs space-y-1">
+                                        <div v-for="(crops, season) in getSubstituteCrops(crop.id)" :key="season" 
+                                             class="flex items-center flex-wrap gap-1">
+                                            <span class="inline-block text-[10px]">
+                                                {{ season === 'spring' ? '🌸' : 
+                                                   season === 'summer' ? '☀️' : 
+                                                   season === 'autumn' ? '🍂' : '❄️' }}
+                                            </span>
+                                            <span v-for="sub in crops" :key="sub.id" 
+                                                  class="inline-flex items-center gap-0.5 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full px-1.5 py-0.5 shadow-sm" 
+                                                  :title="sub.name">
+                                                <img v-if="sub.icon" 
+                                                     :src="sub.icon" 
+                                                     :alt="sub.name" 
+                                                     class="w-3 h-3 pixelated">
+                                                <span v-else class="text-[10px]">{{ sub.emoji }}</span>
+                                                <span class="text-[10px]">{{ sub.name }}</span>
+                                            </span>
+                                        </div>
+                                        <span v-if="Object.keys(getSubstituteCrops(crop.id)).length === 0" 
+                                              class="text-gray-400 text-xs">
+                                            
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <!-- 营养值 -->
+                                <div class="col-span-2 flex items-center justify-center">
+                                    <span :class="['px-2 py-1 rounded transition-all duration-300',
+                                                  crop.nutrients.growth > 0 ? 'bg-green-100 text-green-700' : 
+                                                  crop.nutrients.growth < 0 ? 'bg-red-100 text-red-700' : 
+                                                  'bg-gray-100 text-gray-700']">
+                                        {{ crop.nutrients.growth > 0 ? '+' : ''}}{{ crop.nutrients.growth }}
+                                    </span>
+                                </div>
+                                <div class="col-span-2 flex items-center justify-center">
+                                    <span :class="['px-2 py-1 rounded transition-all duration-300',
+                                                  crop.nutrients.compost > 0 ? 'bg-green-100 text-green-700' : 
+                                                  crop.nutrients.compost < 0 ? 'bg-red-100 text-red-700' : 
+                                                  'bg-gray-100 text-gray-700']">
+                                        {{ crop.nutrients.compost > 0 ? '+' : ''}}{{ crop.nutrients.compost }}
+                                    </span>
+                                </div>
+                                <div class="col-span-2 flex items-center justify-center">
+                                    <span :class="['px-2 py-1 rounded transition-all duration-300',
+                                                  crop.nutrients.manure > 0 ? 'bg-green-100 text-green-700' : 
+                                                  crop.nutrients.manure < 0 ? 'bg-red-100 text-red-700' : 
+                                                  'bg-gray-100 text-gray-700']">
+                                        {{ crop.nutrients.manure > 0 ? '+' : ''}}{{ crop.nutrients.manure }}
+                                    </span>
+                                </div>
+                                
+                                <!-- 季节 -->
+                                <div class="col-span-1 flex items-center justify-center">
+                                    <div class="flex flex-wrap gap-0.5 justify-center max-w-full">
+                                        <span v-if="crop.seasons.spring" :title="t.season.spring" class="text-[10px]">🌸</span>
+                                        <span v-if="crop.seasons.summer" :title="t.season.summer" class="text-[10px]">☀️</span>
+                                        <span v-if="crop.seasons.autumn" :title="t.season.autumn" class="text-[10px]">🍂</span>
+                                        <span v-if="crop.seasons.winter" :title="t.season.winter" class="text-[10px]">❄️</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 右侧：配比结果 -->
+                    <div class="glass rounded-2xl p-5 animate__animated animate__fadeInRight">
+                        <!-- 目标作物显示 -->
+                        <div v-if="targetCrop" class="mb-4 p-3 bg-gradient-to-r from-green-400 to-blue-500 rounded-lg text-white animate__animated animate__fadeIn">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <img v-if="targetCrop.icon" 
+                                         :src="targetCrop.icon" 
+                                         :alt="targetCrop.name" 
+                                         class="w-8 h-8 pixelated">
+                                    <span v-else class="text-2xl">{{ targetCrop.emoji }}</span>
+                                    <span class="font-bold">{{ targetCrop.name }}</span>
+                                </div>
+                                <button @click="targetCrop = null" class="hover:bg-white hover:bg-opacity-20 rounded-full p-1">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <h2 class="text-xl font-bold mb-4 flex items-center">
+                            <i class="fas fa-chart-pie mr-2 text-purple-600"></i>
+                            {{ t.smart.recommendedScheme }}
+                        </h2>
+                        
+                        <!-- 策略选择 - 仅在选中目标作物时显示 -->
+                        <div v-if="targetCrop" class="mb-4">
+                            <div class="flex gap-2 mb-3">
+                                <button 
+                                    v-for="strategy in strategies"
+                                    :key="strategy.id"
+                                    @click="currentStrategy = strategy.id"
+                                    :class="['px-4 py-2 rounded-lg font-medium transition-all',
+                                            currentStrategy === strategy.id ? 'bg-purple-500 text-white' : 'bg-gray-200']">
+                                    {{ strategy.icon }} {{ strategy.id === 'no-fertilizer' ? t.strategy.noFertilizer : t.strategy.singleFertilizer }}
+                                </button>
+                            </div>
+                            
+                            <!-- 单种补肥时的肥料类型筛选 -->
+                            <div v-if="currentStrategy === 'single-fertilizer'" class="flex gap-2 mb-3">
+                                <span class="text-sm text-gray-600 self-center">{{ t.strategy.filterFertilizer }}</span>
+                                <button @click="fertilizerFilter = 'all'"
+                                        :class="['px-3 py-1 rounded-lg text-sm transition-all duration-300', 
+                                                fertilizerFilter === 'all' ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white shadow' : 'bg-white/60 text-gray-600 hover:bg-white/80']">
+                                    {{ t.strategy.all }}
+                                </button>
+                                <button @click="fertilizerFilter = 'growth'"
+                                        :class="['px-3 py-1 rounded-lg text-sm transition-all duration-300', 
+                                                fertilizerFilter === 'growth' ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow' : 'bg-white/60 text-gray-600 hover:bg-white/80']">
+                                    {{ t.strategy.growth }}
+                                </button>
+                                <button @click="fertilizerFilter = 'compost'"
+                                        :class="['px-3 py-1 rounded-lg text-sm transition-all duration-300', 
+                                                fertilizerFilter === 'compost' ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow' : 'bg-white/60 text-gray-600 hover:bg-white/80']">
+                                    {{ t.strategy.compost }}
+                                </button>
+                                <button @click="fertilizerFilter = 'manure'"
+                                        :class="['px-3 py-1 rounded-lg text-sm transition-all duration-300', 
+                                                fertilizerFilter === 'manure' ? 'bg-gradient-to-r from-red-500 to-pink-500 text-white shadow' : 'bg-white/60 text-gray-600 hover:bg-white/80']">
+                                    {{ t.strategy.manure }}
+                                </button>
+                            </div>
+                            
+                            <div class="flex gap-2">
+                                <button 
+                                    v-for="ratio in ratios"
+                                    :key="ratio"
+                                    @click="currentRatio = ratio"
+                                    :class="['px-3 py-1 rounded-lg text-sm font-medium transition-all',
+                                            currentRatio === ratio ? 'bg-blue-500 text-white' : 'bg-gray-200']">
+                                    {{ ratio }}
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 比例选择 - 未选中目标作物时显示 -->
+                        <div v-else class="mb-4">
+                            <div class="flex gap-2">
+                                <button 
+                                    v-for="ratio in ratios"
+                                    :key="ratio"
+                                    @click="currentRatio = ratio"
+                                    :class="['px-3 py-1 rounded-lg text-sm font-medium transition-all',
+                                            currentRatio === ratio ? 'bg-blue-500 text-white' : 'bg-gray-200']">
+                                    {{ ratio }}
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 配比卡片 -->
+                        <div v-if="combinations.length > 0" class="space-y-3 max-h-[500px] overflow-y-auto pr-2">
+                            <transition-group name="slide">
+                                <div 
+                                    v-for="combo in combinations.slice(0, 10)" 
+                                    :key="combo.name"
+                                    class="hover-card bg-white rounded-lg p-4 border border-gray-200">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="flex items-center gap-2">
+                                            <template v-for="(crop, index) in combo.crops" :key="index">
+                                                <img v-if="getCropById(crop).icon" 
+                                                     :src="getCropById(crop).icon" 
+                                                     :alt="getCropById(crop).name" 
+                                                     class="w-6 h-6 pixelated">
+                                                <span v-else class="text-xl">{{ getCropById(crop).emoji }}</span>
+                                            </template>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <button @click="showPlantingPreview(combo)" 
+                                                    class="px-2 py-1 bg-gradient-to-r from-purple-500 to-blue-500 text-white text-xs rounded hover:from-purple-600 hover:to-blue-600 transition-all"
+                                                    :title="t.planting.viewLayout">
+                                                <i class="fas fa-seedling"></i>
+                                            </button>
+                                            <span :class="['px-2 py-1 rounded-full text-xs font-medium',
+                                                          combo.balance < 2 ? 'bg-green-100 text-green-700' :
+                                                          combo.balance < 4 ? 'bg-yellow-100 text-yellow-700' :
+                                                          'bg-red-100 text-red-700']">
+                                                {{ t.common.balance }}: {{ combo.balance.toFixed(1) }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="text-sm text-gray-600 mb-2">{{ combo.name }}</div>
+                                    
+                                    <!-- 营养值分歧条形图 -->
+                                    <div class="space-y-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs text-gray-500 w-12">{{ currentLang === 'zh' ? t.nutrient.growth : t.nutrient.growthLetter }}</span>
+                                            <div class="flex-1 relative">
+                                                <div class="flex items-center h-3 bg-gray-100 rounded-full overflow-hidden">
+                                                    <!-- 左侧红色：消耗 -->
+                                                    <div class="w-1/2 h-full flex justify-end relative">
+                                                        <div class="h-full"
+                                                             :style="{
+                                                                 width: Math.min((getNutrientDetails(combo).growth.consume / 10) * 100, 100) + '%',
+                                                                 backgroundColor: '#ef4444'
+                                                             }">
+                                                        </div>
+                                                        <!-- 消耗数字 -->
+                                                        <span v-if="getNutrientDetails(combo).growth.consume > 0" 
+                                                              class="absolute right-1 top-1/2 transform -translate-y-1/2 text-[10px] text-white font-bold">
+                                                            -{{ getNutrientDetails(combo).growth.consume }}
+                                                        </span>
+                                                    </div>
+                                                    <!-- 中线 -->
+                                                    <div class="w-0.5 h-full bg-gray-400"></div>
+                                                    <!-- 右侧绿色：产出 -->
+                                                    <div class="w-1/2 h-full relative">
+                                                        <div class="h-full"
+                                                             :style="{
+                                                                 width: Math.min((getNutrientDetails(combo).growth.produce / 10) * 100, 100) + '%',
+                                                                 backgroundColor: '#22c55e'
+                                                             }">
+                                                        </div>
+                                                        <!-- 产出数字 -->
+                                                        <span v-if="getNutrientDetails(combo).growth.produce > 0" 
+                                                              class="absolute left-1 top-1/2 transform -translate-y-1/2 text-[10px] text-white font-bold">
+                                                            +{{ getNutrientDetails(combo).growth.produce }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <span :class="['text-xs font-bold w-8 text-right', combo.nutrients.growth >= 0 ? 'text-green-600' : 'text-red-600']">
+                                                {{ combo.nutrients.growth > 0 ? '+' : '' }}{{ combo.nutrients.growth }}
+                                            </span>
+                                        </div>
+                                        
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs text-gray-500 w-12">{{ currentLang === 'zh' ? t.nutrient.compost : t.nutrient.compostLetter }}</span>
+                                            <div class="flex-1 relative">
+                                                <div class="flex items-center h-3 bg-gray-100 rounded-full overflow-hidden">
+                                                    <!-- 左侧红色：消耗 -->
+                                                    <div class="w-1/2 h-full flex justify-end relative">
+                                                        <div class="h-full"
+                                                             :style="{
+                                                                 width: Math.min((getNutrientDetails(combo).compost.consume / 10) * 100, 100) + '%',
+                                                                 backgroundColor: '#ef4444'
+                                                             }">
+                                                        </div>
+                                                        <!-- 消耗数字 -->
+                                                        <span v-if="getNutrientDetails(combo).compost.consume > 0" 
+                                                              class="absolute right-1 top-1/2 transform -translate-y-1/2 text-[10px] text-white font-bold">
+                                                            -{{ getNutrientDetails(combo).compost.consume }}
+                                                        </span>
+                                                    </div>
+                                                    <!-- 中线 -->
+                                                    <div class="w-0.5 h-full bg-gray-400"></div>
+                                                    <!-- 右侧绿色：产出 -->
+                                                    <div class="w-1/2 h-full relative">
+                                                        <div class="h-full"
+                                                             :style="{
+                                                                 width: Math.min((getNutrientDetails(combo).compost.produce / 10) * 100, 100) + '%',
+                                                                 backgroundColor: '#22c55e'
+                                                             }">
+                                                        </div>
+                                                        <!-- 产出数字 -->
+                                                        <span v-if="getNutrientDetails(combo).compost.produce > 0" 
+                                                              class="absolute left-1 top-1/2 transform -translate-y-1/2 text-[10px] text-white font-bold">
+                                                            +{{ getNutrientDetails(combo).compost.produce }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <span :class="['text-xs font-bold w-8 text-right', combo.nutrients.compost >= 0 ? 'text-green-600' : 'text-red-600']">
+                                                {{ combo.nutrients.compost > 0 ? '+' : '' }}{{ combo.nutrients.compost }}
+                                            </span>
+                                        </div>
+                                        
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs text-gray-500 w-12">{{ currentLang === 'zh' ? t.nutrient.manure : t.nutrient.manureLetter }}</span>
+                                            <div class="flex-1 relative">
+                                                <div class="flex items-center h-3 bg-gray-100 rounded-full overflow-hidden">
+                                                    <!-- 左侧红色：消耗 -->
+                                                    <div class="w-1/2 h-full flex justify-end relative">
+                                                        <div class="h-full"
+                                                             :style="{
+                                                                 width: Math.min((getNutrientDetails(combo).manure.consume / 10) * 100, 100) + '%',
+                                                                 backgroundColor: '#ef4444'
+                                                             }">
+                                                        </div>
+                                                        <!-- 消耗数字 -->
+                                                        <span v-if="getNutrientDetails(combo).manure.consume > 0" 
+                                                              class="absolute right-1 top-1/2 transform -translate-y-1/2 text-[10px] text-white font-bold">
+                                                            -{{ getNutrientDetails(combo).manure.consume }}
+                                                        </span>
+                                                    </div>
+                                                    <!-- 中线 -->
+                                                    <div class="w-0.5 h-full bg-gray-400"></div>
+                                                    <!-- 右侧绿色：产出 -->
+                                                    <div class="w-1/2 h-full relative">
+                                                        <div class="h-full"
+                                                             :style="{
+                                                                 width: Math.min((getNutrientDetails(combo).manure.produce / 10) * 100, 100) + '%',
+                                                                 backgroundColor: '#22c55e'
+                                                             }">
+                                                        </div>
+                                                        <!-- 产出数字 -->
+                                                        <span v-if="getNutrientDetails(combo).manure.produce > 0" 
+                                                              class="absolute left-1 top-1/2 transform -translate-y-1/2 text-[10px] text-white font-bold">
+                                                            +{{ getNutrientDetails(combo).manure.produce }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <span :class="['text-xs font-bold w-8 text-right', combo.nutrients.manure >= 0 ? 'text-green-600' : 'text-red-600']">
+                                                {{ combo.nutrients.manure > 0 ? '+' : '' }}{{ combo.nutrients.manure }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </transition-group>
+                        </div>
+                        
+                        <!-- 无配比结果 -->
+                        <div v-else class="text-center py-12 text-gray-500">
+                            <i class="fas fa-search text-4xl mb-4"></i>
+                            <p>{{ t.smart.noScheme }}</p>
+                            <p class="text-sm mt-2">{{ t.smart.tryOtherStrategy }}</p>
+                        </div>
+                    </div>
+                </div>
+            </transition>
+            
+            <!-- 自定义模式 -->
+            <transition name="fade">
+                <div v-if="currentMode === 'custom'" class="grid grid-cols-1 lg:grid-cols-2 gap-6 animate__animated animate__fadeIn">
+                    <!-- 左侧：作物选择 -->
+                    <div class="glass rounded-2xl p-5 animate__animated animate__fadeInLeft">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-xl font-bold flex items-center">
+                                <i class="fas fa-calculator mr-2 text-blue-600"></i>
+                                {{ t.custom.cropSelection }}
+                            </h2>
+                            
+                            <!-- 视图切换按钮 -->
+                            <div class="flex gap-2">
+                                <button @click="customViewMode = 'card'" 
+                                        :class="['p-2 rounded-lg transition-all',
+                                                customViewMode === 'card' ? 'bg-blue-500 text-white' : 'bg-gray-200']">
+                                    <i class="fas fa-th-large"></i>
+                                </button>
+                                <button @click="customViewMode = 'table'" 
+                                        :class="['p-2 rounded-lg transition-all',
+                                                customViewMode === 'table' ? 'bg-blue-500 text-white' : 'bg-gray-200']">
+                                    <i class="fas fa-list"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 搜索框 -->
+                        <div class="relative mb-4">
+                            <input 
+                                type="text" 
+                                v-model="searchQuery"
+                                :placeholder="t.custom.searchPlaceholder"
+                                class="w-full px-4 py-2 pl-10 rounded-lg border border-gray-300 focus:outline-none focus:border-blue-500">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                        
+                        <!-- 卡片视图 -->
+                        <div v-if="customViewMode === 'card'" class="grid grid-cols-3 gap-2.5 max-h-[490px] overflow-y-auto pr-2">
+                            <transition-group name="list-complete">
+                                <div v-for="crop in filteredCrops"
+                                     :key="crop.id"
+                                     @click="toggleCustomCrop(crop)"
+                                     :class="['hover-card cursor-pointer rounded-xl p-2.5 text-center transition-all duration-300 group relative',
+                                             customSelectedCrops.some(c => c.id === crop.id) ? 
+                                             'bg-gradient-to-br from-blue-500 to-purple-500 text-white shadow-lg transform scale-105' : 
+                                             'bg-white hover:shadow-xl hover:scale-105 border border-gray-200']">
+                                    <div class="relative">
+                                        <img v-if="crop.icon" 
+                                             :src="crop.icon" 
+                                             :alt="crop.name" 
+                                             class="w-11 h-11 mx-auto pixelated">
+                                        <span v-else class="text-3xl block">{{ crop.emoji }}</span>
+                                    </div>
+                                    <div class="font-medium mt-1.5 text-sm">{{ crop.name }}</div>
+                                    
+                                    <!-- 季节图标 -->
+                                    <div class="flex justify-center gap-0.5 my-1">
+                                        <span v-if="crop.seasons.spring" :title="t.season.spring" class="text-[11px]">🌸</span>
+                                        <span v-if="crop.seasons.summer" :title="t.season.summer" class="text-[11px]">☀️</span>
+                                        <span v-if="crop.seasons.autumn" :title="t.season.autumn" class="text-[11px]">🍂</span>
+                                        <span v-if="crop.seasons.winter" :title="t.season.winter" class="text-[11px]">❄️</span>
+                                    </div>
+                                    
+                                    <!-- 数量控制 - 仅选中时显示 -->
+                                    <div v-if="customSelectedCrops.find(c => c.id === crop.id)" 
+                                         class="flex items-center justify-center gap-1 mt-1">
+                                        <button @click.stop="decreaseCustomCrop(crop.id)" 
+                                                class="w-5 h-5 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-all">
+                                            <i class="fas fa-minus text-[10px]"></i>
+                                        </button>
+                                        <span class="px-1.5 font-bold text-base min-w-[24px] text-center">
+                                            {{ customSelectedCrops.find(c => c.id === crop.id).count || 1 }}
+                                        </span>
+                                        <button @click.stop="toggleCustomCrop(crop)" 
+                                                :disabled="customSelectedCrops.reduce((sum, c) => sum + (c.count || 1), 0) >= 3"
+                                                :class="['w-5 h-5 rounded-full flex items-center justify-center transition-all',
+                                                        customSelectedCrops.reduce((sum, c) => sum + (c.count || 1), 0) >= 3 ? 
+                                                        'bg-gray-400/50 cursor-not-allowed' : 
+                                                        'bg-white/20 hover:bg-white/30']">
+                                            <i class="fas fa-plus text-[10px]"></i>
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="flex justify-center gap-0.5 mt-1">
+                                        <span :class="['text-[11px] px-1.5 py-0.5 rounded-full',
+                                                      crop.nutrients.growth > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700']">
+                                            {{ currentLang === 'zh' ? t.nutrient.growthShort : t.nutrient.growthLetter }}{{ crop.nutrients.growth > 0 ? '+' : ''}}{{ crop.nutrients.growth }}
+                                        </span>
+                                        <span :class="['text-[11px] px-1.5 py-0.5 rounded-full',
+                                                      crop.nutrients.compost > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700']">
+                                            {{ currentLang === 'zh' ? t.nutrient.compostShort : t.nutrient.compostLetter }}{{ crop.nutrients.compost > 0 ? '+' : ''}}{{ crop.nutrients.compost }}
+                                        </span>
+                                        <span :class="['text-[11px] px-1.5 py-0.5 rounded-full',
+                                                      crop.nutrients.manure > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700']">
+                                            {{ currentLang === 'zh' ? t.nutrient.manureShort : t.nutrient.manureLetter }}{{ crop.nutrients.manure > 0 ? '+' : ''}}{{ crop.nutrients.manure }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </transition-group>
+                        </div>
+                        
+                        <!-- 表格视图 -->
+                        <div v-else class="space-y-2 max-h-[500px] overflow-y-auto overflow-x-hidden pr-1">
+                            <!-- 表格头部 -->
+                            <div class="grid grid-cols-12 gap-2 px-3 py-2 text-sm font-semibold text-gray-600 sticky top-0 bg-white/95 backdrop-blur-sm z-10 border-b-2 border-gray-200">
+                                <div class="col-span-3">{{ t.table.crop }}</div>
+                                <div class="col-span-2">{{ t.table.substitute }}</div>
+                                <div class="col-span-2 text-center">{{ t.table.growth }}</div>
+                                <div class="col-span-2 text-center">{{ t.table.compost }}</div>
+                                <div class="col-span-2 text-center">{{ t.table.manure }}</div>
+                                <div class="col-span-1 text-center">{{ t.table.season }}</div>
+                            </div>
+                            
+                            <!-- 表格行 -->
+                            <div v-for="crop in filteredCrops" :key="crop.id"
+                                 @click="toggleCustomCrop(crop)"
+                                 :class="['grid grid-cols-12 gap-2 px-3 py-2 rounded-lg cursor-pointer transition-all duration-300 group mx-1',
+                                         customSelectedCrops.some(c => c.id === crop.id) ? 
+                                         'bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50' : 
+                                         'bg-white hover:bg-gradient-to-r hover:from-gray-50 hover:to-blue-50 hover:shadow-md border border-gray-200 hover:border-blue-300']"
+                                 :style="customSelectedCrops.some(c => c.id === crop.id) ? 'box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3), 0 10px 15px -3px rgba(0, 0, 0, 0.1)' : ''">
+                                
+                                <!-- 作物信息 -->
+                                <div class="col-span-3 flex items-center gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <div :class="['rounded-md p-1.5 transition-all duration-300',
+                                                     customSelectedCrops.some(c => c.id === crop.id) ? 'bg-gradient-to-br from-blue-200 to-purple-200' : 'bg-gray-100 group-hover:bg-gradient-to-br group-hover:from-blue-100 group-hover:to-purple-100']">
+                                            <img v-if="crop.icon" :src="crop.icon" :alt="crop.name" 
+                                                 :class="['pixelated transition-transform duration-300',
+                                                         customSelectedCrops.some(c => c.id === crop.id) ? 'w-8 h-8' : 'w-7 h-7 group-hover:scale-110']">
+                                            <span v-else :class="['block transition-all duration-300',
+                                                                 customSelectedCrops.some(c => c.id === crop.id) ? 'text-2xl' : 'text-xl']">{{ crop.emoji }}</span>
+                                        </div>
+                                        <div>
+                                            <div :class="['font-medium text-sm transition-all duration-300',
+                                                         customSelectedCrops.some(c => c.id === crop.id) ? 'text-blue-700 font-bold' : 'text-gray-800 group-hover:text-blue-700']">
+                                                {{ crop.name }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- 数量控制 - 仅选中时显示，放在作物名称右侧 -->
+                                    <div v-if="customSelectedCrops.find(c => c.id === crop.id)" 
+                                         class="ml-auto flex items-center gap-0.5 bg-white rounded-full px-1 py-0.5 shadow-md border border-gray-200">
+                                        <button @click.stop="decreaseCustomCrop(crop.id)" 
+                                                class="w-4 h-4 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center transition-all">
+                                            <i class="fas fa-minus text-[8px] text-white"></i>
+                                        </button>
+                                        <span class="text-xs font-bold text-blue-600 min-w-[16px] text-center">
+                                            {{ customSelectedCrops.find(c => c.id === crop.id).count || 1 }}
+                                        </span>
+                                        <button @click.stop="toggleCustomCrop(crop)" 
+                                                :disabled="customSelectedCrops.reduce((sum, c) => sum + (c.count || 1), 0) >= 3"
+                                                :class="['w-4 h-4 rounded-full flex items-center justify-center transition-all',
+                                                        customSelectedCrops.reduce((sum, c) => sum + (c.count || 1), 0) >= 3 ? 
+                                                        'bg-gray-300 cursor-not-allowed' : 
+                                                        'bg-green-500 hover:bg-green-600']">
+                                            <i class="fas fa-plus text-[8px] text-white"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- 平替作物 -->
+                                <div class="col-span-2 flex items-center">
+                                    <div class="text-xs space-y-1">
+                                        <div v-for="(crops, season) in getSubstituteCrops(crop.id)" :key="season" 
+                                             class="flex items-center flex-wrap gap-1">
+                                            <span class="inline-block text-[10px]">
+                                                {{ season === 'spring' ? '🌸' : 
+                                                   season === 'summer' ? '☀️' : 
+                                                   season === 'autumn' ? '🍂' : '❄️' }}
+                                            </span>
+                                            <span v-for="sub in crops" :key="sub.id" 
+                                                  class="inline-flex items-center gap-0.5 bg-gradient-to-r from-gray-100 to-gray-200 rounded-full px-1.5 py-0.5 shadow-sm" 
+                                                  :title="sub.name">
+                                                <img v-if="sub.icon" 
+                                                     :src="sub.icon" 
+                                                     :alt="sub.name" 
+                                                     class="w-3 h-3 pixelated">
+                                                <span v-else class="text-[10px]">{{ sub.emoji }}</span>
+                                                <span class="text-[10px]">{{ sub.name }}</span>
+                                            </span>
+                                        </div>
+                                        <span v-if="Object.keys(getSubstituteCrops(crop.id)).length === 0" 
+                                              class="text-gray-400 text-xs">
+                                            
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <!-- 营养值 -->
+                                <div class="col-span-2 flex items-center justify-center">
+                                    <span :class="['px-2 py-1 rounded transition-all duration-300',
+                                                  crop.nutrients.growth > 0 ? 'bg-green-100 text-green-700' : 
+                                                  crop.nutrients.growth < 0 ? 'bg-red-100 text-red-700' : 
+                                                  'bg-gray-100 text-gray-700']">
+                                        {{ crop.nutrients.growth > 0 ? '+' : ''}}{{ crop.nutrients.growth }}
+                                    </span>
+                                </div>
+                                <div class="col-span-2 flex items-center justify-center">
+                                    <span :class="['px-2 py-1 rounded transition-all duration-300',
+                                                  crop.nutrients.compost > 0 ? 'bg-green-100 text-green-700' : 
+                                                  crop.nutrients.compost < 0 ? 'bg-red-100 text-red-700' : 
+                                                  'bg-gray-100 text-gray-700']">
+                                        {{ crop.nutrients.compost > 0 ? '+' : ''}}{{ crop.nutrients.compost }}
+                                    </span>
+                                </div>
+                                <div class="col-span-2 flex items-center justify-center">
+                                    <span :class="['px-2 py-1 rounded transition-all duration-300',
+                                                  crop.nutrients.manure > 0 ? 'bg-green-100 text-green-700' : 
+                                                  crop.nutrients.manure < 0 ? 'bg-red-100 text-red-700' : 
+                                                  'bg-gray-100 text-gray-700']">
+                                        {{ crop.nutrients.manure > 0 ? '+' : ''}}{{ crop.nutrients.manure }}
+                                    </span>
+                                </div>
+                                
+                                <!-- 季节 -->
+                                <div class="col-span-1 flex items-center justify-center">
+                                    <div class="flex flex-wrap gap-0.5 justify-center max-w-full">
+                                        <span v-if="crop.seasons.spring" :title="t.season.spring" class="text-[10px]">🌸</span>
+                                        <span v-if="crop.seasons.summer" :title="t.season.summer" class="text-[10px]">☀️</span>
+                                        <span v-if="crop.seasons.autumn" :title="t.season.autumn" class="text-[10px]">🍂</span>
+                                        <span v-if="crop.seasons.winter" :title="t.season.winter" class="text-[10px]">❄️</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 右侧：计算结果 -->
+                    <div class="glass rounded-2xl p-5 animate__animated animate__fadeInRight">
+                        <h2 class="text-xl font-bold mb-4 flex items-center">
+                            <i class="fas fa-chart-bar mr-2 text-purple-600"></i>
+                            {{ t.custom.nutrientBalance }}
+                        </h2>
+                        
+                        <div v-if="customSelectedCrops.length > 0" class="space-y-4">
+                            <!-- 选中的作物展示 -->
+                            <div class="p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <span class="font-medium text-gray-700">{{ t.custom.selectedCrops }}</span>
+                                    <span class="text-sm text-gray-500">({{ customSelectedCrops.reduce((sum, c) => sum + (c.count || 1), 0) }}/3)</span>
+                                </div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <transition-group name="list-complete">
+                                        <div v-for="(crop, index) in customSelectedCrops.flatMap(c => Array(c.count || 1).fill(c))" :key="`${crop.id}-${index}`" 
+                                             class="inline-flex items-center gap-1.5 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full pl-2 pr-1 py-1 shadow-sm hover:shadow-md transition-all border border-blue-200">
+                                            <img v-if="crop.icon" 
+                                                 :src="crop.icon" 
+                                                 :alt="crop.name" 
+                                                 class="w-6 h-6 pixelated">
+                                            <span v-else class="text-lg">{{ crop.emoji }}</span>
+                                            <span class="font-medium text-gray-700">{{ crop.name }}</span>
+                                            <button @click.stop="removeCustomCrop(crop.id)" 
+                                                    class="ml-1 w-6 h-6 rounded-full bg-white/50 hover:bg-red-100 flex items-center justify-center transition-all group">
+                                                <i class="fas fa-times text-xs text-gray-500 group-hover:text-red-500"></i>
+                                            </button>
+                                        </div>
+                                    </transition-group>
+                                    <div v-if="customSelectedCrops.length === 0" class="text-gray-400 italic text-sm">
+                                        {{ t.custom.pleaseSelect }}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 分歧条形图展示 -->
+                            <div class="p-4 bg-white rounded-lg shadow-sm">
+                                <h3 class="font-medium mb-3 text-gray-700">{{ t.custom.balanceAnalysis }}</h3>
+                                
+                                <div class="space-y-4">
+                                    <!-- 催长剂 -->
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs text-gray-500 w-12">{{ currentLang === 'zh' ? t.nutrient.growth : t.nutrient.growthLetter }}</span>
+                                        <div class="flex-1 relative">
+                                            <div class="flex items-center h-4 bg-gray-100 rounded-full overflow-hidden">
+                                                <!-- 左侧红色：消耗 -->
+                                                <div class="w-1/2 h-full flex justify-end relative">
+                                                    <div class="h-full transition-all duration-500"
+                                                         :style="{
+                                                             width: Math.min((customNutrientDetails.growth.consume / 10) * 100, 100) + '%',
+                                                             backgroundColor: '#ef4444'
+                                                         }">
+                                                    </div>
+                                                    <!-- 消耗数字 -->
+                                                    <span v-if="customNutrientDetails.growth.consume > 0" 
+                                                          class="absolute right-1 top-1/2 transform -translate-y-1/2 text-[10px] text-white font-bold">
+                                                        -{{ customNutrientDetails.growth.consume }}
+                                                    </span>
+                                                </div>
+                                                <!-- 中线 -->
+                                                <div class="w-0.5 h-full bg-gray-400"></div>
+                                                <!-- 右侧绿色：产出 -->
+                                                <div class="w-1/2 h-full relative">
+                                                    <div class="h-full transition-all duration-500"
+                                                         :style="{
+                                                             width: Math.min((customNutrientDetails.growth.produce / 10) * 100, 100) + '%',
+                                                             backgroundColor: '#22c55e'
+                                                         }">
+                                                    </div>
+                                                    <!-- 产出数字 -->
+                                                    <span v-if="customNutrientDetails.growth.produce > 0" 
+                                                          class="absolute left-1 top-1/2 transform -translate-y-1/2 text-[10px] text-white font-bold">
+                                                        +{{ customNutrientDetails.growth.produce }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span :class="['text-xs font-bold w-8 text-right', customNutrientSum.growth >= 0 ? 'text-green-600' : 'text-red-600']">
+                                            {{ customNutrientSum.growth > 0 ? '+' : '' }}{{ customNutrientSum.growth }}
+                                        </span>
+                                    </div>
+                                    
+                                    <!-- 堆肥 -->
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs text-gray-500 w-12">{{ currentLang === 'zh' ? t.nutrient.compost : t.nutrient.compostLetter }}</span>
+                                        <div class="flex-1 relative">
+                                            <div class="flex items-center h-4 bg-gray-100 rounded-full overflow-hidden">
+                                                <!-- 左侧红色：消耗 -->
+                                                <div class="w-1/2 h-full flex justify-end relative">
+                                                    <div class="h-full transition-all duration-500"
+                                                         :style="{
+                                                             width: Math.min((customNutrientDetails.compost.consume / 10) * 100, 100) + '%',
+                                                             backgroundColor: '#ef4444'
+                                                         }">
+                                                    </div>
+                                                    <!-- 消耗数字 -->
+                                                    <span v-if="customNutrientDetails.compost.consume > 0" 
+                                                          class="absolute right-1 top-1/2 transform -translate-y-1/2 text-[10px] text-white font-bold">
+                                                        -{{ customNutrientDetails.compost.consume }}
+                                                    </span>
+                                                </div>
+                                                <!-- 中线 -->
+                                                <div class="w-0.5 h-full bg-gray-400"></div>
+                                                <!-- 右侧绿色：产出 -->
+                                                <div class="w-1/2 h-full relative">
+                                                    <div class="h-full transition-all duration-500"
+                                                         :style="{
+                                                             width: Math.min((customNutrientDetails.compost.produce / 10) * 100, 100) + '%',
+                                                             backgroundColor: '#22c55e'
+                                                         }">
+                                                    </div>
+                                                    <!-- 产出数字 -->
+                                                    <span v-if="customNutrientDetails.compost.produce > 0" 
+                                                          class="absolute left-1 top-1/2 transform -translate-y-1/2 text-[10px] text-white font-bold">
+                                                        +{{ customNutrientDetails.compost.produce }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span :class="['text-xs font-bold w-8 text-right', customNutrientSum.compost >= 0 ? 'text-green-600' : 'text-red-600']">
+                                            {{ customNutrientSum.compost > 0 ? '+' : '' }}{{ customNutrientSum.compost }}
+                                        </span>
+                                    </div>
+                                    
+                                    <!-- 粪肥 -->
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs text-gray-500 w-12">{{ currentLang === 'zh' ? t.nutrient.manure : t.nutrient.manureLetter }}</span>
+                                        <div class="flex-1 relative">
+                                            <div class="flex items-center h-4 bg-gray-100 rounded-full overflow-hidden">
+                                                <!-- 左侧红色：消耗 -->
+                                                <div class="w-1/2 h-full flex justify-end relative">
+                                                    <div class="h-full transition-all duration-500"
+                                                         :style="{
+                                                             width: Math.min((customNutrientDetails.manure.consume / 10) * 100, 100) + '%',
+                                                             backgroundColor: '#ef4444'
+                                                         }">
+                                                    </div>
+                                                    <!-- 消耗数字 -->
+                                                    <span v-if="customNutrientDetails.manure.consume > 0" 
+                                                          class="absolute right-1 top-1/2 transform -translate-y-1/2 text-[10px] text-white font-bold">
+                                                        -{{ customNutrientDetails.manure.consume }}
+                                                    </span>
+                                                </div>
+                                                <!-- 中线 -->
+                                                <div class="w-0.5 h-full bg-gray-400"></div>
+                                                <!-- 右侧绿色：产出 -->
+                                                <div class="w-1/2 h-full relative">
+                                                    <div class="h-full transition-all duration-500"
+                                                         :style="{
+                                                             width: Math.min((customNutrientDetails.manure.produce / 10) * 100, 100) + '%',
+                                                             backgroundColor: '#22c55e'
+                                                         }">
+                                                    </div>
+                                                    <!-- 产出数字 -->
+                                                    <span v-if="customNutrientDetails.manure.produce > 0" 
+                                                          class="absolute left-1 top-1/2 transform -translate-y-1/2 text-[10px] text-white font-bold">
+                                                        +{{ customNutrientDetails.manure.produce }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span :class="['text-xs font-bold w-8 text-right', customNutrientSum.manure >= 0 ? 'text-green-600' : 'text-red-600']">
+                                            {{ customNutrientSum.manure > 0 ? '+' : '' }}{{ customNutrientSum.manure }}
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <!-- 平衡度评估 -->
+                                <div class="mt-4 p-3 rounded-lg transition-all duration-300" 
+                                     :class="[customBalance < 2 ? 'bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200' : 
+                                             customBalance < 4 ? 'bg-gradient-to-r from-yellow-50 to-amber-50 border border-yellow-200' : 
+                                             'bg-gradient-to-r from-red-50 to-pink-50 border border-red-200']">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <i :class="['fas', customBalance < 2 ? 'fa-check-circle text-green-500' : 
+                                                       customBalance < 4 ? 'fa-exclamation-triangle text-yellow-500' : 
+                                                       'fa-times-circle text-red-500']"></i>
+                                            <span class="font-medium">
+                                                {{ customBalance < 2 ? t.custom.perfectBalance : customBalance < 4 ? t.custom.slightDeviation : t.custom.severeImbalance }}
+                                            </span>
+                                        </div>
+                                        <span class="text-sm font-bold">
+                                            {{ t.custom.balanceScore }}: {{ customBalance.toFixed(2) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-else class="text-center py-12 text-gray-500">
+                            <i class="fas fa-hand-pointer text-4xl mb-4 animate__animated animate__bounce"></i>
+                            <p>{{ t.custom.pleaseSelect }}</p>
+                            <p class="text-sm mt-2">{{ t.custom.maxThree }}</p>
+                        </div>
+                    </div>
+                </div>
+            </transition>
+        </div>
+        
+        <!-- 种植预览弹窗 -->
+        <transition name="fade">
+            <div v-if="plantingPreview.show" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-2">
+                <div class="glass rounded-2xl w-[95vw] h-[90vh] flex flex-col animate__animated animate__zoomIn relative">
+                    <!-- 固定头部 -->
+                    <div class="p-6 pb-4 border-b border-gray-200">
+                        <!-- 关闭按钮 -->
+                        <button @click="plantingPreview.show = false" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                        
+                        <h2 class="text-2xl font-bold mb-4 text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-seedling text-green-500"></i>
+                            {{ t.planting.title }}
+                        </h2>
+                        
+                        <div v-if="plantingPreview.combo">
+                            <div class="flex items-center gap-2">
+                                <span class="text-gray-600">{{ t.planting.scheme }}</span>
+                                <template v-for="(crop, index) in plantingPreview.combo.crops" :key="index">
+                                    <span class="inline-flex items-center gap-1 bg-gradient-to-r from-green-100 to-blue-100 rounded-full px-2 py-1">
+                                        <img v-if="getCropById(crop).icon" 
+                                             :src="getCropById(crop).icon" 
+                                             :alt="getCropById(crop).name" 
+                                             class="w-4 h-4 pixelated">
+                                        <span v-else class="text-sm">{{ getCropById(crop).emoji }}</span>
+                                        <span class="text-xs font-medium">
+                                            {{ getCropById(crop).name }}
+                                            <span v-if="plantingPreview.combo.ratio && plantingPreview.combo.ratio[index] > 1" class="text-purple-600 font-bold">
+                                                ×{{ plantingPreview.combo.ratio[index] }}
+                                            </span>
+                                        </span>
+                                    </span>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 可滚动内容区域 -->
+                    <div class="flex-1 overflow-y-auto p-6">
+                        <!-- 新的分类型展示 -->
+                        <div class="space-y-8">
+                            <!-- 3x3 布局（优先显示） -->
+                            <div v-if="plantingPreview.sample['3x3'] && plantingPreview.sample['3x3'].length > 0">
+                                <h3 class="text-xl font-semibold text-gray-700 mb-3">{{ t.planting.layout3x3 }}</h3>
+                                
+                                <!-- 推荐方案 -->
+                                <div class="mb-6">
+                                    <h4 class="text-lg font-medium text-gray-600 mb-2 flex items-center">
+                                        <i class="fas fa-star text-yellow-500 mr-2"></i>
+                                        {{ t.planting.recommended }}
+                                    </h4>
+                                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                        <div v-for="(layout, idx) in plantingPreview.recommended['3x3']" :key="'grid-rec-'+idx" 
+                                             class="border-2 border-yellow-300 rounded-lg p-3 bg-gradient-to-br from-yellow-50 to-amber-50 shadow-md inline-block">
+                                            <div class="relative mx-auto" style="width: 316px; height: 158px;">
+                                                <!-- 地块背景层 -->
+                                                <div class="absolute inset-0 flex gap-0 justify-center">
+                                                    <div v-for="(plot, plotIndex) in layout.plots" :key="'bg-'+plotIndex">
+                                                        <div v-if="plot.type === '3x3'" 
+                                                             :class="['border-2 border-amber-600 border-dashed rounded-none p-1 bg-gradient-to-br from-amber-50 to-amber-100', plotIndex === 1 ? 'border-l-0' : '']"
+                                                             :style="{ width: '158px', height: '158px' }">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- 圆形层（独立层，不受地块限制） -->
+                                                <div class="absolute inset-0 pointer-events-none" style="z-index: 100;">
+                                                    <template v-for="(plot, plotIndex) in layout.plots">
+                                                        <template v-for="(r, spotIndex) in plot.render" :key="plotIndex + '-' + spotIndex">
+                                                            <div :class="['absolute rounded-full border-2 flex items-center justify-center pointer-events-auto',
+                                                                         plot.spots[spotIndex] ? 'border-green-600 bg-white' : 'border-gray-300 bg-gray-100']"
+                                                                 :style="{
+                                                                     left: (plotIndex * 158 + r.x) + 'px',
+                                                                     top: r.y + 'px',
+                                                                     width: r.d + 'px',
+                                                                     height: r.d + 'px',
+                                                                     boxSizing: 'border-box'
+                                                                 }">
+                                                                <img v-if="plot.spots[spotIndex] && getCropById(plot.spots[spotIndex]).icon" 
+                                                                     :src="getCropById(plot.spots[spotIndex]).icon" 
+                                                                     :alt="getCropById(plot.spots[spotIndex]).name" 
+                                                                     :style="{ width: (r.d*0.7)+'px', height: (r.d*0.7)+'px' }" class="pixelated">
+                                                                <span v-else-if="plot.spots[spotIndex]" class="text-xs">{{ getCropById(plot.spots[spotIndex]).emoji }}</span>
+                                                            </div>
+                                                        </template>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 更多方案 -->
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="text-lg font-medium text-gray-600 flex items-center">
+                                            <i class="fas fa-th text-gray-500 mr-2"></i>
+                                            {{ t.planting.more }}
+                                        </h4>
+                                        <button @click="randomizePreview('3x3')" class="px-3 py-1.5 rounded bg-blue-500 text-white text-sm hover:bg-blue-600">
+                                            <i class="fas fa-sync-alt mr-1"></i>
+                                            {{ t.planting.refresh }}
+                                        </button>
+                                    </div>
+                                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                        <div v-for="(layout, idx) in plantingPreview.sample['3x3']" :key="'grid-'+idx" 
+                                             class="border-2 border-gray-200 rounded-lg p-3 bg-white/60 inline-block">
+                                            <div class="relative mx-auto" style="width: 316px; height: 158px;">
+                                                <!-- 地块背景层 -->
+                                                <div class="absolute inset-0 flex gap-0 justify-center">
+                                                    <div v-for="(plot, plotIndex) in layout.plots" :key="'bg-'+plotIndex">
+                                                        <div v-if="plot.type === '3x3'" 
+                                                             :class="['border-2 border-amber-600 border-dashed rounded-none p-1 bg-gradient-to-br from-amber-50 to-amber-100', plotIndex === 1 ? 'border-l-0' : '']"
+                                                             :style="{ width: '158px', height: '158px' }">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- 圆形层（独立层，不受地块限制） -->
+                                                <div class="absolute inset-0 pointer-events-none" style="z-index: 100;">
+                                                    <template v-for="(plot, plotIndex) in layout.plots">
+                                                        <template v-for="(r, spotIndex) in plot.render" :key="plotIndex + '-' + spotIndex">
+                                                            <div :class="['absolute rounded-full border-2 flex items-center justify-center pointer-events-auto',
+                                                                         plot.spots[spotIndex] ? 'border-green-600 bg-white' : 'border-gray-300 bg-gray-100']"
+                                                                 :style="{
+                                                                     left: (plotIndex * 158 + r.x) + 'px',
+                                                                     top: r.y + 'px',
+                                                                     width: r.d + 'px',
+                                                                     height: r.d + 'px',
+                                                                     boxSizing: 'border-box'
+                                                                 }">
+                                                                <img v-if="plot.spots[spotIndex] && getCropById(plot.spots[spotIndex]).icon" 
+                                                                     :src="getCropById(plot.spots[spotIndex]).icon" 
+                                                                     :alt="getCropById(plot.spots[spotIndex]).name" 
+                                                                     :style="{ width: (r.d*0.7)+'px', height: (r.d*0.7)+'px' }" class="pixelated">
+                                                                <span v-else-if="plot.spots[spotIndex]" class="text-xs">{{ getCropById(plot.spots[spotIndex]).emoji }}</span>
+                                                            </div>
+                                                        </template>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 10坑布局 -->
+                            <div v-if="plantingPreview.sample['10'] && plantingPreview.sample['10'].length > 0">
+                                <h3 class="text-xl font-semibold text-gray-700 mb-3">{{ t.planting.layout10 }}</h3>
+                                
+                                <!-- 推荐方案 -->
+                                <div class="mb-6">
+                                    <h4 class="text-lg font-medium text-gray-600 mb-2 flex items-center">
+                                        <i class="fas fa-star text-yellow-500 mr-2"></i>
+                                        {{ t.planting.recommended }}
+                                    </h4>
+                                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                                                <div v-for="(layout, idx) in plantingPreview.recommended['10']" :key="'ten-rec-'+idx" 
+                             class="border-2 border-yellow-300 rounded-lg p-3 bg-gradient-to-br from-yellow-50 to-amber-50 shadow-md inline-block">
+                            <div class="relative mx-auto" style="width: 316px; height: 158px;">
+                                <!-- 地块背景层 - 水平排列 -->
+                                <div class="absolute inset-0 flex gap-0 justify-center">
+                                    <div v-for="(plot, plotIndex) in layout.plots" :key="'bg-'+plotIndex">
+                                        <div v-if="plot.type && plot.type.includes('10-staggered')" 
+                                             :class="['border-2 border-amber-600 border-dashed rounded-none p-1 bg-gradient-to-br from-amber-50 to-amber-100', plotIndex === 1 ? 'border-l-0' : '']"
+                                             :style="{ width: '158px', height: '158px' }">
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 圆形层（独立层，不受地块限制） -->
+                                <div class="absolute inset-0 pointer-events-none" style="z-index: 100;">
+                                    <template v-for="(plot, plotIndex) in layout.plots">
+                                        <template v-for="(r, spotIndex) in plot.render" :key="plotIndex + '-' + spotIndex">
+                                            <div :class="['absolute rounded-full border-2 flex items-center justify-center pointer-events-auto',
+                                                         plot.spots[spotIndex] ? 'border-green-600 bg-white' : 'border-gray-300 bg-gray-100']"
+                                                 :style="{
+                                                     left: (plotIndex * 158 + r.x) + 'px',
+                                                     top: r.y + 'px',
+                                                     width: r.d + 'px',
+                                                     height: r.d + 'px',
+                                                     boxSizing: 'border-box'
+                                                 }">
+                                                <img v-if="plot.spots[spotIndex] && getCropById(plot.spots[spotIndex]).icon" 
+                                                     :src="getCropById(plot.spots[spotIndex]).icon" 
+                                                     :alt="getCropById(plot.spots[spotIndex]).name" 
+                                                     :style="{ width: (r.d*0.7)+'px', height: (r.d*0.7)+'px' }" class="pixelated">
+                                                <span v-else-if="plot.spots[spotIndex]" class="text-xs">{{ getCropById(plot.spots[spotIndex]).emoji }}</span>
+                                            </div>
+                                        </template>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 更多方案 -->
+                                <div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="text-lg font-medium text-gray-600 flex items-center">
+                                            <i class="fas fa-th text-gray-500 mr-2"></i>
+                                            {{ t.planting.more }}
+                                        </h4>
+                                        <button @click="randomizePreview('10')" class="px-3 py-1.5 rounded bg-blue-500 text-white text-sm hover:bg-blue-600">
+                                            <i class="fas fa-sync-alt mr-1"></i>
+                                            {{ t.planting.refresh }}
+                                        </button>
+                                    </div>
+                                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                        <div v-for="(layout, idx) in plantingPreview.sample['10']" :key="'ten-'+idx" 
+                                             class="border-2 border-gray-200 rounded-lg p-3 bg-white/60 inline-block">
+                                            <div class="relative mx-auto" style="width: 316px; height: 158px;">
+                                                <!-- 地块背景层 - 水平排列 -->
+                                                <div class="absolute inset-0 flex gap-0 justify-center">
+                                                    <div v-for="(plot, plotIndex) in layout.plots" :key="'bg-'+plotIndex">
+                                                        <div v-if="plot.type && plot.type.includes('10-staggered')" 
+                                                             :class="['border-2 border-amber-600 border-dashed rounded-none p-1 bg-gradient-to-br from-amber-50 to-amber-100', plotIndex === 1 ? 'border-l-0' : '']"
+                                                             :style="{ width: '158px', height: '158px' }">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <!-- 圆形层（独立层，不受地块限制） -->
+                                                <div class="absolute inset-0 pointer-events-none" style="z-index: 100;">
+                                                    <template v-for="(plot, plotIndex) in layout.plots">
+                                                        <template v-for="(r, spotIndex) in plot.render" :key="plotIndex + '-' + spotIndex">
+                                                            <div :class="['absolute rounded-full border-2 flex items-center justify-center pointer-events-auto',
+                                                                         plot.spots[spotIndex] ? 'border-green-600 bg-white' : 'border-gray-300 bg-gray-100']"
+                                                                 :style="{
+                                                                     left: (plotIndex * 158 + r.x) + 'px',
+                                                                     top: r.y + 'px',
+                                                                     width: r.d + 'px',
+                                                                     height: r.d + 'px',
+                                                                     boxSizing: 'border-box'
+                                                                 }">
+                                                                <img v-if="plot.spots[spotIndex] && getCropById(plot.spots[spotIndex]).icon" 
+                                                                     :src="getCropById(plot.spots[spotIndex]).icon" 
+                                                                     :alt="getCropById(plot.spots[spotIndex]).name" 
+                                                                     :style="{ width: (r.d*0.7)+'px', height: (r.d*0.7)+'px' }" class="pixelated">
+                                                                <span v-else-if="plot.spots[spotIndex]" class="text-xs">{{ getCropById(plot.spots[spotIndex]).emoji }}</span>
+                                                            </div>
+                                                        </template>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 无布局提示 -->
+                            <div v-if="(!plantingPreview.sample['10'] || plantingPreview.sample['10'].length === 0) && 
+                                     (!plantingPreview.sample['3x3'] || plantingPreview.sample['3x3'].length === 0)" 
+                                 class="text-center py-8 text-gray-500">
+                                <i class="fas fa-exclamation-triangle text-3xl mb-3"></i>
+                                <p>{{ t.planting.noLayout }}</p>
+                                <p class="text-sm mt-1">{{ t.planting.tryOther }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </transition>
+        
+        <!-- 信息弹窗 -->
+        <transition name="fade">
+            <div v-if="showInfo" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div class="glass rounded-2xl p-8 max-w-md animate__animated animate__zoomIn relative">
+                    <!-- 关闭按钮 -->
+                    <button @click="showInfo = false" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                    
+                    <h3 class="text-2xl font-bold mb-4">{{ t.about.title }}</h3>
+                    <p class="text-gray-600 mb-4">
+                        {{ t.about.description }}
+                    </p>
+                    <div class="space-y-2 text-sm text-gray-600 mb-4">
+                        <p><strong>{{ t.about.version }}</strong>{{ t.about.versionNum }}</p>
+                        <p><strong>{{ t.about.techStack }}</strong>Vue 3 + Tailwind CSS</p>
+                        <p><strong>{{ t.about.features }}</strong></p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li v-for="feature in t.about.featureList" :key="feature">{{ feature }}</li>
+                        </ul>
+                    </div>
+                    <button @click="showInfo = false" class="w-full bg-purple-500 text-white py-2 rounded-lg hover:bg-purple-600 transition">
+                        {{ t.about.close }}
+                    </button>
+                </div>
+            </div>
+        </transition>
+    </div>
+    
+    <script src="crops-data.js"></script>
+    <script src="i18n.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+ 
+

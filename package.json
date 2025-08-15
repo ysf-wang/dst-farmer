@@ -1,0 +1,18 @@
+{
+  "name": "dst_farmer",
+  "version": "1.0.0",
+  "description": "饥荒联机版种田模拟器 - 智能作物配比计算工具",
+  "main": "index.html",
+  "scripts": {
+    "start": "echo \"请直接在浏览器中打开 index.html 文件\" && start index.html",
+    "serve": "python -m http.server 8000"
+  },
+  "keywords": ["饥荒", "dst", "farming", "calculator", "game-tool"],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/dst_farmer.git"
+  },
+  "devDependencies": {}
+}
